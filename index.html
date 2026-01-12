@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paystub Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 4px;
+        }
+
+        .warning strong {
+            color: #856404;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .warning p {
+            color: #856404;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .form-section {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-section {
+            display: none;
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .preview-section.active {
+            display: block;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .paystub-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .paystub-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .paystub-card h3 {
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .paystub-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .paystub-info div {
+            margin-bottom: 5px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .download-all-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .download-all-btn:hover {
+            transform: translateY(-1px);
+            background: #218838;
+        }
+
+        .tabs-container {
+            display: flex;
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 0 30px;
+        }
+
+        .tab-button {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Document Generator</h1>
+            <p>Generate sample documents for legitimate purposes only</p>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab-button active" onclick="switchTab('paystubs')">Paystubs</button>
+            <button class="tab-button" onclick="switchTab('ssa')">Social Security Letters</button>
+            <button class="tab-button" onclick="switchTab('tax')">1040 Tax Returns</button>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Legal Notice</strong>
+            <p>This tool is for legitimate purposes only (personal records, testing, education). Using falsified documents for loans, rentals, or other official purposes is illegal and constitutes fraud. All generated documents are marked as "SAMPLE".</p>
+        </div>
+
+        <!-- Paystubs Tab -->
+        <div class="tab-content active" id="paystubs-tab">
+            <div class="form-section">
+            <h2 class="section-title">Company Information</h2>
+            <div class="form-group">
+                <label for="companyName">Company Name</label>
+                <input type="text" id="companyName" placeholder="ABC Corporation" required>
+            </div>
+            <div class="form-group">
+                <label for="companyAddress">Company Address</label>
+                <input type="text" id="companyAddress" placeholder="123 Business St, City, State 12345">
+            </div>
+
+            <h2 class="section-title">Employee Information</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="employeeName">Employee Name</label>
+                    <input type="text" id="employeeName" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="employeeId">Employee ID</label>
+                    <input type="text" id="employeeId" placeholder="EMP-12345">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="employeeAddress">Employee Address</label>
+                <input type="text" id="employeeAddress" placeholder="456 Home Ave, City, State 12345">
+            </div>
+
+            <h2 class="section-title">Pay Information</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="payPeriod">Pay Period</label>
+                    <select id="payPeriod" required>
+                        <option value="weekly">Weekly</option>
+                        <option value="biweekly" selected>Bi-Weekly</option>
+                        <option value="semimonthly">Semi-Monthly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="grossPay">Gross Pay Amount ($)</label>
+                    <input type="number" id="grossPay" placeholder="2500" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="hourlyRate">Hourly Rate (optional)</label>
+                    <input type="number" id="hourlyRate" placeholder="25.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="hoursWorked">Hours Worked (optional)</label>
+                    <input type="number" id="hoursWorked" placeholder="80" step="0.01">
+                </div>
+            </div>
+
+            <h2 class="section-title">Generation Options</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="numPaystubs">Number of Paystubs</label>
+                    <input type="number" id="numPaystubs" value="1" min="1" max="52" required>
+                </div>
+                <div class="form-group">
+                    <label for="endDate">Most Recent Pay Date</label>
+                    <input type="date" id="endDate" required>
+                </div>
+            </div>
+
+            <button class="btn" onclick="generatePaystubs()">Generate Paystubs</button>
+            </div>
+        </div>
+
+        <!-- Social Security Tab -->
+        <div class="tab-content" id="ssa-tab">
+            <div class="form-section">
+            <p style="color: #666; font-size: 0.9em; margin-bottom: 20px; font-style: italic;">
+                ℹ️ For quick income testing: Only name and benefit amount are required. All other details (address, DOB, Medicare info) are auto-filled with sample data.
+            </p>
+
+            <h2 class="section-title">Essential Information</h2>
+            <div class="form-group">
+                <label for="recipientName">Recipient Name</label>
+                <input type="text" id="recipientName" placeholder="John Smith" required>
+            </div>
+
+            <div class="form-group">
+                <label for="monthlyBenefit">Monthly Benefit Amount ($)</label>
+                <input type="number" id="monthlyBenefit" placeholder="1588.10" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="numSSALetters">Number of Letters to Generate</label>
+                <input type="number" id="numSSALetters" value="1" min="1" max="12" required>
+            </div>
+
+            <button class="btn" onclick="generateSSALetters()">Generate Social Security Letters</button>
+            </div>
+        </div>
+
+        <!-- Tax Returns Tab -->
+        <div class="tab-content" id="tax-tab">
+            <div class="form-section">
+            <p style="color: #666; font-size: 0.9em; margin-bottom: 20px; font-style: italic;">
+                ℹ️ For quick income testing: Only name and income are required. SSN, address, and withholding are auto-generated/calculated.
+            </p>
+
+            <h2 class="section-title">Essential Information</h2>
+            <div class="form-group">
+                <label for="taxName">Full Name</label>
+                <input type="text" id="taxName" placeholder="Jane Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label for="wages">Annual Wages / Income ($)</label>
+                <input type="number" id="wages" placeholder="50000" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="numTaxReturns">Number of Years to Generate</label>
+                <input type="number" id="numTaxReturns" value="1" min="1" max="5" required>
+            </div>
+
+            <button class="btn" onclick="generateTaxReturns()">Generate Tax Returns</button>
+            </div>
+        </div>
+
+        <div class="preview-section" id="previewSection">
+            <div class="preview-header">
+                <h2 class="section-title" style="margin: 0;">Generated Paystubs</h2>
+                <button class="download-all-btn" onclick="downloadAll()">Download All</button>
+            </div>
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Set default pay date to most recent Friday
+        function getMostRecentFriday() {
+            const today = new Date();
+            const day = today.getDay(); // 0 = Sunday, 5 = Friday
+            const daysToSubtract = (day - 5 + 7) % 7; // Calculate days back to Friday
+            const friday = new Date(today);
+            friday.setDate(today.getDate() - daysToSubtract);
+            return friday;
+        }
+        document.getElementById('endDate').valueAsDate = getMostRecentFriday();
+
+        // Store generated PDFs
+        let generatedPaystubs = [];
+        let generatedSSALetters = [];
+        let generatedTaxReturns = [];
+        let currentDocumentType = 'paystubs';
+
+        // Tab switching function
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const tabContent = document.getElementById(tabName + '-tab');
+            if (tabContent) {
+                tabContent.classList.add('active');
+            }
+
+            // Activate selected button
+            event.target.classList.add('active');
+
+            // Update current document type
+            currentDocumentType = tabName;
+        }
+
+        function calculatePreviousPayDates(endDate, period, count) {
+            const dates = [];
+            let currentDate = new Date(endDate);
+
+            for (let i = 0; i < count; i++) {
+                dates.push(new Date(currentDate));
+
+                // Calculate previous pay period
+                switch(period) {
+                    case 'weekly':
+                        currentDate.setDate(currentDate.getDate() - 7);
+                        break;
+                    case 'biweekly':
+                        currentDate.setDate(currentDate.getDate() - 14);
+                        break;
+                    case 'semimonthly':
+                        currentDate.setDate(currentDate.getDate() - 15);
+                        break;
+                    case 'monthly':
+                        currentDate.setMonth(currentDate.getMonth() - 1);
+                        break;
+                }
+            }
+
+            return dates;
+        }
+
+        function calculatePayPeriodDates(payDate, period) {
+            const endDate = new Date(payDate);
+            const startDate = new Date(payDate);
+
+            switch(period) {
+                case 'weekly':
+                    startDate.setDate(startDate.getDate() - 6);
+                    break;
+                case 'biweekly':
+                    startDate.setDate(startDate.getDate() - 13);
+                    break;
+                case 'semimonthly':
+                    startDate.setDate(startDate.getDate() - 14);
+                    break;
+                case 'monthly':
+                    startDate.setMonth(startDate.getMonth() - 1);
+                    startDate.setDate(startDate.getDate() + 1);
+                    break;
+            }
+
+            return { startDate, endDate };
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        }
+
+        function generatePaystubs() {
+            // Get form values
+            const companyName = document.getElementById('companyName').value;
+            const companyAddress = document.getElementById('companyAddress').value;
+            const employeeName = document.getElementById('employeeName').value;
+            const employeeId = document.getElementById('employeeId').value;
+            const employeeAddress = document.getElementById('employeeAddress').value;
+            const payPeriod = document.getElementById('payPeriod').value;
+            const grossPay = parseFloat(document.getElementById('grossPay').value);
+            const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            const hoursWorked = parseFloat(document.getElementById('hoursWorked').value) || 0;
+            const numPaystubs = parseInt(document.getElementById('numPaystubs').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+
+            // Validation
+            if (!companyName || !employeeName || !grossPay || !numPaystubs) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Calculate tax deductions (approximate)
+            const federalTax = grossPay * 0.12;
+            const socialSecurity = grossPay * 0.062;
+            const medicare = grossPay * 0.0145;
+            const stateTax = grossPay * 0.05;
+            const totalDeductions = federalTax + socialSecurity + medicare + stateTax;
+            const netPay = grossPay - totalDeductions;
+
+            // Calculate pay dates
+            const payDates = calculatePreviousPayDates(endDate, payPeriod, numPaystubs);
+
+            // Clear previous paystubs
+            generatedPaystubs = [];
+
+            // Generate PDFs
+            const { jsPDF } = window.jspdf;
+
+            payDates.forEach((payDate, index) => {
+                const { startDate, endDate: periodEndDate } = calculatePayPeriodDates(payDate, payPeriod);
+
+                const pdf = new jsPDF();
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+
+                // Add watermark
+                pdf.setFontSize(60);
+                pdf.setTextColor(200, 200, 200);
+                pdf.text('SAMPLE', pageWidth / 2, pageHeight / 2, { angle: 45, align: 'center' });
+
+                // Reset color for content
+                pdf.setTextColor(0, 0, 0);
+
+                // Header
+                pdf.setFillColor(102, 126, 234);
+                pdf.rect(0, 0, pageWidth, 35, 'F');
+                pdf.setTextColor(255, 255, 255);
+                pdf.setFontSize(22);
+                pdf.text('PAYSTUB', pageWidth / 2, 15, { align: 'center' });
+                pdf.setFontSize(10);
+                pdf.text('SAMPLE - FOR REFERENCE ONLY', pageWidth / 2, 25, { align: 'center' });
+
+                // Company Info
+                pdf.setTextColor(0, 0, 0);
+                pdf.setFontSize(12);
+                pdf.setFont(undefined, 'bold');
+                pdf.text(companyName, 15, 45);
+                pdf.setFont(undefined, 'normal');
+                pdf.setFontSize(9);
+                if (companyAddress) pdf.text(companyAddress, 15, 50);
+
+                // Pay Period
+                pdf.setFontSize(10);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Pay Period:', 15, 65);
+                pdf.setFont(undefined, 'normal');
+                pdf.text(`${formatDate(startDate)} - ${formatDate(periodEndDate)}`, 45, 65);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Pay Date:', 15, 72);
+                pdf.setFont(undefined, 'normal');
+                pdf.text(formatDate(payDate), 45, 72);
+
+                // Employee Info Box
+                pdf.setDrawColor(200, 200, 200);
+                pdf.setLineWidth(0.5);
+                pdf.rect(15, 80, 180, 25);
+                pdf.setFontSize(10);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Employee Information', 20, 88);
+                pdf.setFont(undefined, 'normal');
+                pdf.setFontSize(9);
+                pdf.text(`Name: ${employeeName}`, 20, 95);
+                if (employeeId) pdf.text(`ID: ${employeeId}`, 20, 100);
+                if (employeeAddress) pdf.text(`Address: ${employeeAddress}`, 100, 95);
+
+                // Earnings Section
+                let yPos = 120;
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('EARNINGS', 15, yPos);
+
+                pdf.setDrawColor(200, 200, 200);
+                pdf.line(15, yPos + 2, 195, yPos + 2);
+
+                yPos += 10;
+                pdf.setFontSize(9);
+                pdf.text('Description', 20, yPos);
+                pdf.text('Rate', 100, yPos);
+                pdf.text('Hours', 130, yPos);
+                pdf.text('Current', 165, yPos, { align: 'right' });
+
+                pdf.setFont(undefined, 'normal');
+                yPos += 7;
+
+                if (hourlyRate && hoursWorked) {
+                    pdf.text('Regular Pay', 20, yPos);
+                    pdf.text(formatCurrency(hourlyRate), 100, yPos);
+                    pdf.text(hoursWorked.toFixed(2), 130, yPos);
+                    pdf.text(formatCurrency(grossPay), 165, yPos, { align: 'right' });
+                } else {
+                    pdf.text('Salary', 20, yPos);
+                    pdf.text('-', 100, yPos);
+                    pdf.text('-', 130, yPos);
+                    pdf.text(formatCurrency(grossPay), 165, yPos, { align: 'right' });
+                }
+
+                yPos += 10;
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Gross Pay:', 110, yPos);
+                pdf.text(formatCurrency(grossPay), 165, yPos, { align: 'right' });
+
+                // Deductions Section
+                yPos += 15;
+                pdf.setFontSize(11);
+                pdf.text('DEDUCTIONS', 15, yPos);
+                pdf.line(15, yPos + 2, 195, yPos + 2);
+
+                yPos += 10;
+                pdf.setFontSize(9);
+                pdf.text('Description', 20, yPos);
+                pdf.text('Current', 165, yPos, { align: 'right' });
+
+                pdf.setFont(undefined, 'normal');
+                yPos += 7;
+                pdf.text('Federal Income Tax', 20, yPos);
+                pdf.text(formatCurrency(federalTax), 165, yPos, { align: 'right' });
+                yPos += 6;
+                pdf.text('Social Security', 20, yPos);
+                pdf.text(formatCurrency(socialSecurity), 165, yPos, { align: 'right' });
+                yPos += 6;
+                pdf.text('Medicare', 20, yPos);
+                pdf.text(formatCurrency(medicare), 165, yPos, { align: 'right' });
+                yPos += 6;
+                pdf.text('State Income Tax', 20, yPos);
+                pdf.text(formatCurrency(stateTax), 165, yPos, { align: 'right' });
+
+                yPos += 10;
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Total Deductions:', 110, yPos);
+                pdf.text(formatCurrency(totalDeductions), 165, yPos, { align: 'right' });
+
+                // Net Pay Section
+                yPos += 15;
+                pdf.setFillColor(102, 126, 234);
+                pdf.rect(15, yPos - 5, 180, 12, 'F');
+                pdf.setTextColor(255, 255, 255);
+                pdf.setFontSize(12);
+                pdf.text('NET PAY:', 20, yPos + 3);
+                pdf.text(formatCurrency(netPay), 165, yPos + 3, { align: 'right' });
+
+                // Footer
+                pdf.setTextColor(150, 150, 150);
+                pdf.setFontSize(8);
+                pdf.text('This is a sample paystub for reference purposes only. Not valid for official use.', pageWidth / 2, pageHeight - 10, { align: 'center' });
+
+                // Store PDF info
+                const fileName = `paystub_${formatDate(payDate).replace(/\//g, '-')}_${employeeName.replace(/\s+/g, '_')}.pdf`;
+                generatedPaystubs.push({
+                    pdf: pdf,
+                    fileName: fileName,
+                    payDate: payDate,
+                    startDate: startDate,
+                    endDate: periodEndDate,
+                    grossPay: grossPay,
+                    netPay: netPay
+                });
+            });
+
+            // Show preview section
+            showPreview(employeeName);
+        }
+
+        function showPreview(employeeName) {
+            const previewSection = document.getElementById('previewSection');
+            const previewGrid = document.getElementById('previewGrid');
+
+            // Clear previous previews
+            previewGrid.innerHTML = '';
+
+            // Create cards for each paystub
+            generatedPaystubs.forEach((paystub, index) => {
+                const card = document.createElement('div');
+                card.className = 'paystub-card';
+                card.innerHTML = `
+                    <h3>Paystub #${index + 1}</h3>
+                    <div class="paystub-info">
+                        <div><strong>Pay Date:</strong> ${formatDate(paystub.payDate)}</div>
+                        <div><strong>Period:</strong> ${formatDate(paystub.startDate)} - ${formatDate(paystub.endDate)}</div>
+                        <div><strong>Gross Pay:</strong> ${formatCurrency(paystub.grossPay)}</div>
+                        <div><strong>Net Pay:</strong> ${formatCurrency(paystub.netPay)}</div>
+                    </div>
+                    <button class="download-btn" onclick="downloadPaystub(${index})">Download PDF</button>
+                `;
+                previewGrid.appendChild(card);
+            });
+
+            // Show the preview section
+            previewSection.classList.add('active');
+
+            // Scroll to preview
+            previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function downloadPaystub(index) {
+            const paystub = generatedPaystubs[index];
+            paystub.pdf.save(paystub.fileName);
+        }
+
+        function downloadAll() {
+            let documentsToDownload = [];
+
+            // Determine which document type to download based on what's currently shown
+            if (currentDocumentType === 'paystubs' && generatedPaystubs.length > 0) {
+                documentsToDownload = generatedPaystubs;
+            } else if (currentDocumentType === 'ssa' && generatedSSALetters.length > 0) {
+                documentsToDownload = generatedSSALetters;
+            } else if (currentDocumentType === 'tax' && generatedTaxReturns.length > 0) {
+                documentsToDownload = generatedTaxReturns;
+            }
+
+            if (documentsToDownload.length === 0) {
+                alert('No documents to download');
+                return;
+            }
+
+            // Download each document with a small delay to avoid browser blocking
+            documentsToDownload.forEach((doc, index) => {
+                setTimeout(() => {
+                    doc.pdf.save(doc.fileName);
+                }, index * 500); // 500ms delay between each download
+            });
+        }
+
+        // Generate Social Security Award Letters
+        function generateSSALetters() {
+            // Get form values (only name and benefit required)
+            const recipientName = document.getElementById('recipientName').value;
+            const monthlyBenefit = parseFloat(document.getElementById('monthlyBenefit').value);
+            const numLetters = parseInt(document.getElementById('numSSALetters').value);
+
+            // Validation
+            if (!recipientName || !monthlyBenefit || !numLetters) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Use defaults for all other fields
+            const recipientAddress = "123 Main Street, Apt 101";
+            const recipientCity = "New York";
+            const recipientState = "NY";
+            const recipientZip = "10001";
+            const dateOfBirth = new Date('1956-01-01'); // ~68 years old
+            const benefitType = 'retirement';
+            const medicareDeduction = 0;
+
+            // Generate random Medicare number
+            function generateMedicareNumber() {
+                const randomChar = () => String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                const randomDigit = () => Math.floor(Math.random() * 10);
+                return `${randomDigit()}${randomChar()}${randomChar()}${randomDigit()}-${randomChar()}${randomChar()}${randomDigit()}-${randomChar()}${randomChar()}${randomDigit()}${randomDigit()}`;
+            }
+            const medicareNumber = generateMedicareNumber();
+
+            // Medicare date 3 years ago
+            const medicareDate = new Date();
+            medicareDate.setFullYear(medicareDate.getFullYear() - 3);
+
+            const letterDate = new Date(); // Today
+
+            const netPayment = monthlyBenefit - medicareDeduction;
+            const fullAddress = `${recipientAddress}\n${recipientCity}, ${recipientState} ${recipientZip}`;
+
+            // Clear previous letters
+            generatedSSALetters = [];
+
+            // Generate PDFs
+            const { jsPDF } = window.jspdf;
+
+            for (let i = 0; i < numLetters; i++) {
+                const currentLetterDate = new Date(letterDate);
+                currentLetterDate.setMonth(currentLetterDate.getMonth() - i);
+
+                const pdf = new jsPDF();
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+
+                // Add watermark
+                pdf.setFontSize(60);
+                pdf.setTextColor(220, 220, 220);
+                pdf.text('SAMPLE', pageWidth / 2, pageHeight / 2, { angle: 45, align: 'center' });
+
+                // Reset color
+                pdf.setTextColor(0, 0, 0);
+
+                // Header
+                pdf.setFontSize(16);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Social Security Administration', pageWidth / 2, 20, { align: 'center' });
+
+                // Date and reference numbers
+                pdf.setFontSize(10);
+                pdf.setFont(undefined, 'normal');
+                pdf.text(`Date: ${formatDate(currentLetterDate)}`, pageWidth - 15, 35, { align: 'right' });
+                pdf.text(`BNC#: ${Math.random().toString(36).substring(2, 15).toUpperCase()}`, pageWidth - 15, 41, { align: 'right' });
+                pdf.text('REF: A,DI', pageWidth - 15, 47, { align: 'right' });
+
+                // Recipient address
+                pdf.setFontSize(10);
+                pdf.text(recipientName.toUpperCase(), 15, 65);
+                const addressLines = fullAddress.split('\n');
+                let yPos = 70;
+                addressLines.forEach(line => {
+                    pdf.text(line, 15, yPos);
+                    yPos += 5;
+                });
+
+                // Opening text
+                yPos += 10;
+                pdf.text('You asked us for information from your record. The information that you', 15, yPos);
+                yPos += 5;
+                pdf.text('requested is shown below. If you want anyone else to have this information,', 15, yPos);
+                yPos += 5;
+                pdf.text('you may send them this letter.', 15, yPos);
+
+                // Benefits section
+                yPos += 15;
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Information About Current Social Security Benefits', 15, yPos);
+
+                yPos += 10;
+                pdf.setFont(undefined, 'normal');
+                pdf.text(`Beginning ${formatDate(new Date(currentLetterDate.getFullYear(), currentLetterDate.getMonth() - 1, 1))}, the full monthly Social Security benefit before any`, 15, yPos);
+                yPos += 5;
+                pdf.text(`deductions is ${formatCurrency(monthlyBenefit)}.`, 15, yPos);
+
+                yPos += 10;
+                pdf.text(`We deduct ${formatCurrency(medicareDeduction)} for medical insurance premiums each month.`, 15, yPos);
+
+                yPos += 10;
+                pdf.text(`The regular monthly Social Security payment is ${formatCurrency(netPayment)}.`, 15, yPos);
+                yPos += 5;
+                pdf.text('(We must round down to the whole dollar.)', 15, yPos);
+
+                yPos += 10;
+                pdf.text('We pay Social Security benefits for a given month in the next month. For', 15, yPos);
+                yPos += 5;
+                pdf.text('example, Social Security benefits for March are paid in April.', 15, yPos);
+
+                // DOB section
+                yPos += 15;
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Date of Birth Information', 15, yPos);
+
+                yPos += 10;
+                pdf.setFont(undefined, 'normal');
+                pdf.text(`The date of birth shown on our records is ${formatDate(dateOfBirth)}.`, 15, yPos);
+
+                // Medicare section
+                if (medicareNumber) {
+                    yPos += 15;
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text('Medicare Information', 15, yPos);
+
+                    yPos += 10;
+                    pdf.setFont(undefined, 'normal');
+                    if (medicareDate) {
+                        pdf.text(`You are entitled to hospital insurance under Medicare beginning ${formatDate(medicareDate)}.`, 15, yPos);
+                        yPos += 10;
+                        pdf.text(`You are entitled to medical insurance under Medicare beginning ${formatDate(medicareDate)}.`, 15, yPos);
+                        yPos += 10;
+                    }
+                    pdf.text(`Your Medicare number is ${medicareNumber}. You may use this number to get`, 15, yPos);
+                    yPos += 5;
+                    pdf.text('medical services while waiting for your Medicare card.', 15, yPos);
+
+                    yPos += 10;
+                    pdf.text('If you have any questions, please log into Medicare.gov, or call', 15, yPos);
+                    yPos += 5;
+                    pdf.text('1-800-MEDICARE (1-800-633-4227).', 15, yPos);
+                }
+
+                // Benefit type section
+                yPos += 15;
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Type of Social Security Benefit Information', 15, yPos);
+
+                yPos += 10;
+                pdf.setFont(undefined, 'normal');
+                const benefitText = benefitType === 'retirement' ? 'monthly retirement benefits' :
+                                   benefitType === 'disability' ? 'disability benefits' : 'survivor benefits';
+                pdf.text(`You are entitled to ${benefitText}.`, 15, yPos);
+
+                // Footer
+                yPos = pageHeight - 20;
+                pdf.setTextColor(150, 150, 150);
+                pdf.setFontSize(8);
+                pdf.text('See Next Page', pageWidth / 2, yPos, { align: 'center' });
+                yPos += 5;
+                pdf.text('This is a sample letter for reference purposes only. Not valid for official use.', pageWidth / 2, yPos, { align: 'center' });
+
+                // Store PDF info
+                const fileName = `ssa_letter_${formatDate(currentLetterDate).replace(/\//g, '-')}_${recipientName.replace(/\s+/g, '_')}.pdf`;
+                generatedSSALetters.push({
+                    pdf: pdf,
+                    fileName: fileName,
+                    letterDate: currentLetterDate,
+                    benefitAmount: netPayment,
+                    recipientName: recipientName
+                });
+            }
+
+            // Show preview
+            showPreviewSSA();
+        }
+
+        function showPreviewSSA() {
+            const previewSection = document.getElementById('previewSection');
+            const previewGrid = document.getElementById('previewGrid');
+            const previewHeader = document.querySelector('.preview-header h2');
+
+            // Clear previous previews
+            previewGrid.innerHTML = '';
+            previewHeader.textContent = 'Generated Social Security Letters';
+
+            // Create cards for each letter
+            generatedSSALetters.forEach((letter, index) => {
+                const card = document.createElement('div');
+                card.className = 'paystub-card';
+                card.innerHTML = `
+                    <h3>SSA Letter #${index + 1}</h3>
+                    <div class="paystub-info">
+                        <div><strong>Letter Date:</strong> ${formatDate(letter.letterDate)}</div>
+                        <div><strong>Recipient:</strong> ${letter.recipientName}</div>
+                        <div><strong>Monthly Benefit:</strong> ${formatCurrency(letter.benefitAmount)}</div>
+                    </div>
+                    <button class="download-btn" onclick="downloadSSALetter(${index})">Download PDF</button>
+                `;
+                previewGrid.appendChild(card);
+            });
+
+            // Show the preview section
+            previewSection.classList.add('active');
+
+            // Scroll to preview
+            previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function downloadSSALetter(index) {
+            const letter = generatedSSALetters[index];
+            letter.pdf.save(letter.fileName);
+        }
+
+        // Generate 1040 Tax Returns
+        function generateTaxReturns() {
+            // Get form values (only name and wages required)
+            const taxName = document.getElementById('taxName').value;
+            const wages = parseFloat(document.getElementById('wages').value);
+            const numReturns = parseInt(document.getElementById('numTaxReturns').value);
+
+            // Validation
+            if (!taxName || !wages || !numReturns) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Use defaults for all other fields
+            function generateFakeSSN() {
+                return `${Math.floor(100 + Math.random() * 900)}-${Math.floor(10 + Math.random() * 90)}-${Math.floor(1000 + Math.random() * 9000)}`;
+            }
+            const taxSSN = generateFakeSSN();
+            const taxAddress = "123 Main Street, New York, NY 10001";
+            const filingStatus = 'single';
+            const taxYear = 2024;
+            const interestIncome = 0;
+            const dividendIncome = 0;
+            const federalWithheld = Math.round(wages * 0.15); // Auto-calculate ~15% withholding
+
+            // Clear previous returns
+            generatedTaxReturns = [];
+
+            // Generate PDFs
+            const { jsPDF } = window.jspdf;
+
+            for (let i = 0; i < numReturns; i++) {
+                const currentYear = taxYear - i;
+
+                // Calculate AGI
+                const agi = wages + interestIncome + dividendIncome;
+
+                // Standard deduction based on filing status
+                let standardDeduction;
+                if (filingStatus === 'single') {
+                    standardDeduction = 14600;
+                } else if (filingStatus === 'married') {
+                    standardDeduction = 29200;
+                } else {
+                    standardDeduction = 21900;
+                }
+
+                // Taxable income
+                const taxableIncome = Math.max(0, agi - standardDeduction);
+
+                // Calculate tax (simplified brackets)
+                let tax = 0;
+                if (filingStatus === 'single') {
+                    if (taxableIncome <= 11600) {
+                        tax = taxableIncome * 0.10;
+                    } else if (taxableIncome <= 47150) {
+                        tax = 1160 + (taxableIncome - 11600) * 0.12;
+                    } else {
+                        tax = 1160 + 4266 + (taxableIncome - 47150) * 0.22;
+                    }
+                } else if (filingStatus === 'married') {
+                    if (taxableIncome <= 23200) {
+                        tax = taxableIncome * 0.10;
+                    } else if (taxableIncome <= 94300) {
+                        tax = 2320 + (taxableIncome - 23200) * 0.12;
+                    } else {
+                        tax = 2320 + 8532 + (taxableIncome - 94300) * 0.22;
+                    }
+                } else {
+                    if (taxableIncome <= 16550) {
+                        tax = taxableIncome * 0.10;
+                    } else if (taxableIncome <= 63100) {
+                        tax = 1655 + (taxableIncome - 16550) * 0.12;
+                    } else {
+                        tax = 1655 + 5586 + (taxableIncome - 63100) * 0.22;
+                    }
+                }
+
+                // Round tax
+                tax = Math.round(tax);
+
+                // Calculate refund or amount owed
+                const refundOrOwed = federalWithheld - tax;
+
+                const pdf = new jsPDF();
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+
+                // Add watermark
+                pdf.setFontSize(60);
+                pdf.setTextColor(220, 220, 220);
+                pdf.text('SAMPLE', pageWidth / 2, pageHeight / 2, { angle: 45, align: 'center' });
+
+                // Reset color
+                pdf.setTextColor(0, 0, 0);
+
+                // Header
+                pdf.setFillColor(0, 51, 102);
+                pdf.rect(0, 0, pageWidth, 25, 'F');
+                pdf.setTextColor(255, 255, 255);
+                pdf.setFontSize(18);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Form 1040', 15, 15);
+                pdf.setFontSize(12);
+                pdf.text(`U.S. Individual Income Tax Return - ${currentYear}`, pageWidth - 15, 15, { align: 'right' });
+
+                // Reset color
+                pdf.setTextColor(0, 0, 0);
+
+                // Personal Information
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Personal Information', 15, 35);
+
+                pdf.setFontSize(9);
+                pdf.setFont(undefined, 'normal');
+                pdf.text(`Name: ${taxName}`, 15, 43);
+                if (taxSSN) pdf.text(`SSN: ${taxSSN}`, 15, 49);
+                pdf.text(`Address: ${taxAddress}`, 15, 55);
+
+                const filingStatusText = filingStatus === 'single' ? 'Single' :
+                                        filingStatus === 'married' ? 'Married Filing Jointly' : 'Head of Household';
+                pdf.text(`Filing Status: ${filingStatusText}`, 15, 61);
+
+                // Income Section
+                let yPos = 75;
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Income', 15, yPos);
+                pdf.line(15, yPos + 2, 195, yPos + 2);
+
+                yPos += 10;
+                pdf.setFontSize(9);
+                pdf.setFont(undefined, 'normal');
+                pdf.text('1. Wages, salaries, tips', 20, yPos);
+                pdf.text(formatCurrency(wages), 165, yPos, { align: 'right' });
+
+                yPos += 7;
+                pdf.text('2a. Tax-exempt interest', 20, yPos);
+                pdf.text(formatCurrency(interestIncome), 165, yPos, { align: 'right' });
+
+                yPos += 7;
+                pdf.text('3a. Qualified dividends', 20, yPos);
+                pdf.text(formatCurrency(dividendIncome), 165, yPos, { align: 'right' });
+
+                yPos += 10;
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Total Income (Add lines 1-3)', 20, yPos);
+                pdf.text(formatCurrency(agi), 165, yPos, { align: 'right' });
+
+                // Deductions
+                yPos += 15;
+                pdf.setFontSize(11);
+                pdf.text('Standard Deduction', 15, yPos);
+                pdf.line(15, yPos + 2, 195, yPos + 2);
+
+                yPos += 10;
+                pdf.setFontSize(9);
+                pdf.setFont(undefined, 'normal');
+                pdf.text('Standard deduction or itemized deductions', 20, yPos);
+                pdf.text(formatCurrency(standardDeduction), 165, yPos, { align: 'right' });
+
+                // Taxable Income
+                yPos += 15;
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Taxable Income', 15, yPos);
+                pdf.line(15, yPos + 2, 195, yPos + 2);
+
+                yPos += 10;
+                pdf.setFontSize(9);
+                pdf.setFont(undefined, 'normal');
+                pdf.text('Taxable income (Total income - deductions)', 20, yPos);
+                pdf.text(formatCurrency(taxableIncome), 165, yPos, { align: 'right' });
+
+                // Tax & Credits
+                yPos += 15;
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Tax and Credits', 15, yPos);
+                pdf.line(15, yPos + 2, 195, yPos + 2);
+
+                yPos += 10;
+                pdf.setFontSize(9);
+                pdf.setFont(undefined, 'normal');
+                pdf.text('Tax (from tax tables)', 20, yPos);
+                pdf.text(formatCurrency(tax), 165, yPos, { align: 'right' });
+
+                // Payments
+                yPos += 15;
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Payments', 15, yPos);
+                pdf.line(15, yPos + 2, 195, yPos + 2);
+
+                yPos += 10;
+                pdf.setFontSize(9);
+                pdf.setFont(undefined, 'normal');
+                pdf.text('Federal income tax withheld', 20, yPos);
+                pdf.text(formatCurrency(federalWithheld), 165, yPos, { align: 'right' });
+
+                // Refund or Amount Owed
+                yPos += 15;
+                pdf.setFillColor(refundOrOwed >= 0 ? 46 : 220, refundOrOwed >= 0 ? 125 : 53, refundOrOwed >= 0 ? 50 : 69);
+                pdf.rect(15, yPos - 5, 180, 12, 'F');
+                pdf.setTextColor(255, 255, 255);
+                pdf.setFontSize(12);
+                pdf.setFont(undefined, 'bold');
+                if (refundOrOwed >= 0) {
+                    pdf.text('REFUND:', 20, yPos + 3);
+                    pdf.text(formatCurrency(refundOrOwed), 165, yPos + 3, { align: 'right' });
+                } else {
+                    pdf.text('AMOUNT YOU OWE:', 20, yPos + 3);
+                    pdf.text(formatCurrency(Math.abs(refundOrOwed)), 165, yPos + 3, { align: 'right' });
+                }
+
+                // Footer
+                pdf.setTextColor(150, 150, 150);
+                pdf.setFontSize(8);
+                pdf.text('This is a sample tax return for reference purposes only. Not valid for official use.', pageWidth / 2, pageHeight - 10, { align: 'center' });
+
+                // Store PDF info
+                const fileName = `form_1040_${currentYear}_${taxName.replace(/\s+/g, '_')}.pdf`;
+                generatedTaxReturns.push({
+                    pdf: pdf,
+                    fileName: fileName,
+                    taxYear: currentYear,
+                    agi: agi,
+                    tax: tax,
+                    refundOrOwed: refundOrOwed,
+                    taxName: taxName
+                });
+            }
+
+            // Show preview
+            showPreviewTax();
+        }
+
+        function showPreviewTax() {
+            const previewSection = document.getElementById('previewSection');
+            const previewGrid = document.getElementById('previewGrid');
+            const previewHeader = document.querySelector('.preview-header h2');
+
+            // Clear previous previews
+            previewGrid.innerHTML = '';
+            previewHeader.textContent = 'Generated Tax Returns';
+
+            // Create cards for each return
+            generatedTaxReturns.forEach((taxReturn, index) => {
+                const card = document.createElement('div');
+                card.className = 'paystub-card';
+                card.innerHTML = `
+                    <h3>Form 1040 - ${taxReturn.taxYear}</h3>
+                    <div class="paystub-info">
+                        <div><strong>Taxpayer:</strong> ${taxReturn.taxName}</div>
+                        <div><strong>AGI:</strong> ${formatCurrency(taxReturn.agi)}</div>
+                        <div><strong>Tax:</strong> ${formatCurrency(taxReturn.tax)}</div>
+                        <div><strong>${taxReturn.refundOrOwed >= 0 ? 'Refund' : 'Amount Owed'}:</strong> ${formatCurrency(Math.abs(taxReturn.refundOrOwed))}</div>
+                    </div>
+                    <button class="download-btn" onclick="downloadTaxReturn(${index})">Download PDF</button>
+                `;
+                previewGrid.appendChild(card);
+            });
+
+            // Show the preview section
+            previewSection.classList.add('active');
+
+            // Scroll to preview
+            previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function downloadTaxReturn(index) {
+            const taxReturn = generatedTaxReturns[index];
+            taxReturn.pdf.save(taxReturn.fileName);
+        }
+    </script>
+</body>
+</html>
